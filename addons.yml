@@ -1,0 +1,41 @@
+# One entry per add-on. Add a new add-on = add a block here (and, for mode "subdir", its src/<id>/ folder).
+
+repo:
+  id: repository.fracti0n
+  name: FrAcTi0N Kodi Repository
+  version: "1.0.0"            # bump only when this repository definition itself changes
+  provider: FrAcTi0N
+  base_url: https://app.rotbot.eu/kodi
+
+addons:
+  # --- skin: your GitHub fork follows Nanomani's skin; extra files (Emby skip dialogs) are laid over it -------
+  - id: skin.arctic.zephyr.rounded
+    mode: fork
+    fork: FrAcTi0N/skin.arctic.zephyr.rounded
+    upstream: Nanomani/skin.arctic.zephyr.rounded
+    branch: master
+    push_fork: true            # a clean upstream merge that passes the checks is pushed to your fork
+    overlay: overlay/skin.arctic.zephyr.rounded
+    checks: [xml, skin]
+    # the Emby add-on opens these windows by id and drives the buttons by id - restyling must keep them
+    overlay_contracts:
+      script-emby-skipintrodialog.xml: {window: 3301, controls: [1]}
+      script-emby-skipcreditsdialog.xml: {window: 3301, controls: [1]}
+
+  # --- Netflix: your fork follows lekma's ---------------------------------------------------------------------
+  - id: plugin.video.netflix
+    mode: fork
+    fork: FrAcTi0N/plugin.video.netflix
+    upstream: lekma/plugin.video.netflix
+    branch: master
+    push_fork: true
+    checks: [xml, python]
+
+  # --- guiaparental: upstream is a folder inside 01xKeven's Kodi repository, no source repo of its own --------
+  - id: service.guiaparental
+    mode: subdir
+    upstream: 01xKeven/kodi-addons
+    branch: main
+    path: zips/service.guiaparental
+    mine: src/service.guiaparental   # your version of the add-on; edit it here
+    checks: [xml, python]

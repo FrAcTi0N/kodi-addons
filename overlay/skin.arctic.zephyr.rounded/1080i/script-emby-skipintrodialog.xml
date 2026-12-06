@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window id="3301" type="dialog">
+    <defaultcontrol always="true">1</defaultcontrol>
+    <zorder>200</zorder>
+    <controls>
+        <control type="group">
+            <include>Animation_Common_Fade_In_Slide_Down_Bounce</include>
+            <include>Animation_Common_Fade_Out</include>
+
+            <right>64</right>
+            <bottom>64</bottom>
+            <width>320</width>
+            <height>64</height>
+
+            <include content="Def_Art_Full_Background_b24">
+                <param name="colordiffuse_border" value="$VAR[Color_OSD_Dialog_Border]" />
+                <param name="colordiffuse_shadow" value="$VAR[Color_OSD_Dialog_Shadow]" />
+                <param name="colordiffuse" value="black" />
+                <param name="condition_fade" value="false" />
+            </include>
+
+            <control type="button" id="1">
+                <description>Skip</description>
+                <left>8</left>
+                <top>8</top>
+                <right>8</right>
+                <bottom>8</bottom>
+                <label>$ADDON[plugin.service.emby-next-gen 33417]</label>
+                <font>InfoNetflix</font>
+                <align>center</align>
+                <aligny>center</aligny>
+                <textcolor>$VAR[Color_OSD_Panel_White70]</textcolor>
+                <focusedcolor>$VAR[Color_OSD_Panel_White70]</focusedcolor>
+                <include content="Texture_Button_Dialog_Settings">
+                    <param name="colordiffuse_nofocus" value="$VAR[Color_OSD_Background_Button]" />
+                </include>
+            </control>
+        </control>
+    </controls>
+</window>

@@ -1,0 +1,9 @@
+{
+  "addons": {
+    "service.guiaparental": {
+      "base_sha": "3d807c4e1c0cd2cbb9425b1c1ee50d9c3640b061",
+      "rev": 11,
+      "upstream_version": "1.1.8"
+    }
+  }
+}

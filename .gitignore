@@ -1,0 +1,6 @@
+site/
+work/
+conflicts/
+__pycache__/
+*.pyc
+state.dry.json
