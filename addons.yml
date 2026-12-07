@@ -37,5 +37,6 @@ addons:
     upstream: 01xKeven/kodi-addons
     branch: main
     path: zips/service.guiaparental
-    mine: src/service.guiaparental   # your version of the add-on; edit it here
+    mine_repo: FrAcTi0N/service.guiaparental   # your version of the add-on lives in its own repo (add-on at the repo root)
+    mine_branch: main
     checks: [xml, python]

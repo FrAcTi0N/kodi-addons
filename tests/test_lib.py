@@ -92,6 +92,30 @@ class Versions(unittest.TestCase):
         self.assertEqual(sync.next_rev({"upstream_version": "1.1.8", "rev": 11}, "1.1.8", "h"), 12)
 
 
+class PushMerge(unittest.TestCase):
+    def test_applies_changes_commits_and_pushes(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            def git(*a, cwd=td):
+                return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True,
+                                      capture_output=True, text=True).stdout
+            git("init", "-q", "--bare", "-b", "main", "origin.git")
+            git("clone", "-q", str(td / "origin.git"), "w")
+            w = td / "w"
+            (w / "keep.py").write_text("1\n"); (w / "old.py").write_text("x\n"); (w / "README.md").write_text("mine only\n")
+            git("add", "-A", cwd=w); git("commit", "-qm", "init", cwd=w); git("push", "-q", "origin", "HEAD:main", cwd=w)
+            before = {"keep.py": b"1\n", "old.py": b"x\n"}
+            after = {"keep.py": b"2\n", "new.py": b"n\n"}
+            self.assertEqual(sync.push_merge_to_repo(w, before, after, "r", "main", [], "", "merge"), "")
+            git("clone", "-q", str(td / "origin.git"), "check")
+            self.assertEqual(sorted(p.name for p in (td / "check").iterdir() if p.name != ".git"),
+                             ["README.md", "keep.py", "new.py"])            # old.py removed, README kept
+            self.assertEqual((td / "check" / "keep.py").read_text(), "2\n")
+            # nothing to change -> no commit, no error
+            self.assertEqual(sync.push_merge_to_repo(w, after, after, "r", "main", [], "", "again"), "")
+
+
 class Repo(unittest.TestCase):
     def test_addons_xml_md5_and_repo_zip(self):
         repo = {"id": "repository.t", "name": "T", "version": "1.0.0", "base_url": "https://h.example/kodi"}

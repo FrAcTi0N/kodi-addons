@@ -207,6 +207,23 @@ def process_fork(a, st, ctx):
 
 # ------------------------------------------------------------------ mode: subdir
 
+def push_merge_to_repo(d, before, after, repo, branch, auth, token, message):
+    """Apply the merged tree to a checkout of your add-on repo and push it. Returns an error text or ''."""
+    for rel in set(before) - set(after):
+        (d / rel).unlink(missing_ok=True)
+    for rel, data in after.items():
+        dst = d / rel
+        if before.get(rel) != data:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+    run(["git", "add", "-A"], cwd=d)
+    if run(["git", "diff", "--cached", "--quiet"], cwd=d, check=False).returncode == 0:
+        return ""
+    run(["git", *BOT, "commit", "-q", "-m", message], cwd=d)
+    p = run(["git", *auth, "push", "origin", f"HEAD:refs/heads/{branch}"], cwd=d, check=False, redact=[token])
+    return "" if p.returncode == 0 else p.stderr_text.strip()[-200:]
+
+
 def process_subdir(a, st, ctx):
     id_, branch, path = a["id"], a.get("branch", "main"), a["path"].rstrip("/")
     r = Result(id_, "unchanged", prev=st.get("published"))
@@ -217,7 +234,16 @@ def process_subdir(a, st, ctx):
     run(["git", "clone", "--depth", "1", "--branch", branch, f"https://github.com/{a['upstream']}", str(d)])
     up_sha, tree_sha = rev(d, "HEAD"), rev(d, f"HEAD:{path}")
 
-    mine_dir = ROOT / a["mine"]
+    # your version lives either in a repo of its own (mine_repo) or in a folder of this repo (mine)
+    mine_repo, mine_branch = a.get("mine_repo"), a.get("mine_branch", "main")
+    token = os.environ.get("FORKS_TOKEN", "")
+    auth = git_auth_args(token)
+    mine_dir = ROOT / a["mine"] if not mine_repo else ctx.work / id_ / "mine"
+    if mine_repo:
+        if mine_dir.exists():
+            shutil.rmtree(mine_dir)
+        run(["git", *auth, "clone", "--depth", "1", "--branch", mine_branch, f"https://github.com/{mine_repo}",
+             str(mine_dir)], redact=[token])
     mine = read_tree(mine_dir)
     fingerprint = f"{tree_sha}:{hash_files(mine)}"
     if not ctx.force and st.get("fingerprint") == fingerprint and st.get("published"):
@@ -268,10 +294,25 @@ def process_subdir(a, st, ctx):
     if errors:
         return blocked(a, st, r, "checks failed: " + " | ".join(errors[:4]), fingerprint)
 
-    # a clean merge is stored back into src/ (CI commits it) and the base moves forward
+    # a clean merge is stored back (into your repo, or into src/ which CI commits) and the base moves forward
+    pushed_repo = False
     if new_base != base_sha and not ctx.dry_run:
-        write_tree(mine_dir, merged)
+        if not mine_repo:
+            write_tree(mine_dir, merged)
+        elif ctx.no_push or not token:
+            r.warnings.append(f"merge was not pushed to {mine_repo} (no FORKS_TOKEN or --no-push)")
+            return blocked(a, st, r, f"cannot store the merge in {mine_repo} without a token", fingerprint)
+        else:
+            err = push_merge_to_repo(mine_dir, mine, merged, mine_repo, mine_branch, auth, token,
+                                     f"Merge upstream {up_version} ({up_sha[:7]})")
+            if err:
+                return blocked(a, st, r, f"push to {mine_repo} failed (new commit there?): {err}", fingerprint)
+            pushed_repo = True
+    elif new_base != base_sha and ctx.dry_run and mine_repo:
+        log(f"[dry-run] would push the merge to {mine_repo}:{mine_branch}")
     fp_after = f"{tree_sha}:{hash_files(merged)}" if new_base != base_sha else fingerprint
+    if pushed_repo:
+        r.warnings.append(f"merge pushed to {mine_repo}")
     content_hash = hash_files(merged)
     version = f"{up_version}.{next_rev(st, up_version, content_hash)}"
     was_blocked = r.status == "blocked"

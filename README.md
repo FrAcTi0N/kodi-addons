@@ -6,7 +6,7 @@ Vlastní Kodi repozitář (`https://app.rotbot.eu/kodi/`), který se sám udržu
 |---|---|---|
 | `skin.arctic.zephyr.rounded` | Nanomani/skin.arctic.zephyr.rounded | tvůj fork `FrAcTi0N/...` + `overlay/` (Emby skip dialogy) |
 | `plugin.video.netflix` | lekma/plugin.video.netflix | tvůj fork `FrAcTi0N/...` |
-| `service.guiaparental` | složka v 01xKeven/kodi-addons | tvoje verze v `src/service.guiaparental/`, 3-cestný merge |
+| `service.guiaparental` | složka v 01xKeven/kodi-addons | tvoje vlastní repo `FrAcTi0N/service.guiaparental` (add-on v kořeni), 3-cestný merge, výsledek se pushne do tvého repa |
 
 ## Co dělá každých 6 hodin (GitHub Actions)
 
@@ -57,22 +57,21 @@ změnu v repu (nebo ve forku) a pipeline vydá opravenou verzi s vyšším čís
 
 - **Změna skinu nebo Netflixu:** commit do svého forku (jako dosud). Do hodin to pipeline vydá, nebo spusť *sync* ručně.
 - **Další soubor přes skin:** přidej ho do `overlay/skin.arctic.zephyr.rounded/` ve stejné cestě jako ve skinu.
-- **Změna guiaparental:** edituj `src/service.guiaparental/` a commitni.
+- **Změna guiaparental:** commit do repa `FrAcTi0N/service.guiaparental` (větev `main`), jako u forků. Add-on je v kořeni repa;
+  soubory jako `README.md` by skončily v zipu, proto je tam nedávej. `.gitignore` a `.github/` se do zipu nedávají.
+- **Nové texty v nastavení guiaparental:** čísluj od `30900` výš (rozsah Kodi je 30000–30999). Upstream roste od `30080` nahoru.
 - **Nový add-on:** přidej blok do `addons.yml`.
 - **Vynutit přebuild:** *Run workflow* → Force.
 - **Lokální test bez nasazení:** `python tools/sync.py --dry-run --state state.dry.json` (nic nepushne, do `src/` nezapisuje).
 
-## Kolize u guiaparental (stav k 6. 12. 2026)
+## Kolize u guiaparental
 
-Upstream je ve verzi 1.2.3, tvoje verze stojí na 1.1.8. Upstream mezitím přestavěl zjišťování parental guide
-(MDBList jako první zdroj, IMDb GraphQL jako záloha) a ty jsi stejnou část přepracoval po svém.
-Automaticky nejde sloučit `main.py` (4 místa) a `strings.po` (en_gb, es_es). Do doby, než to vyřešíš, se publikuje
-tvoje verze 1.1.8.12 beze změny (shodná s tou, kterou máš na Kodi).
+Když upstream změní stejné místo jako ty, nevydá se nic nového (zůstane poslední verze) a přijde ntfy. Postup:
 
-Postup řešení:
-1. Spusť `python tools/sync.py --dry-run --only service.guiaparental --state state.dry.json`
-   (nebo stáhni artifact `conflicts` z běhu v Actions). Vznikne složka `conflicts/service.guiaparental/`.
-2. Soubory z `_clean_merged_files/` zkopíruj do `src/service.guiaparental/`.
-   Soubory s kolizí (`main.py`, `strings.po`) dořeš ručně podle značek `<<<<<<< mine` / `>>>>>>> upstream` a ulož do `src/`.
-3. `python tools/sync.py --accept-merge service.guiaparental` posune základ na aktuální upstream.
-4. Commitni `src/` a `state.json`. Pipeline vydá `1.2.3.1`.
+1. `python tools/sync.py --dry-run --only service.guiaparental --state state.dry.json` (nebo artifact `conflicts` z běhu v Actions).
+   Vznikne `conflicts/service.guiaparental/`: soubory se značkami `<<<<<<< mine` / `>>>>>>> upstream` a složka `_clean_merged_files/`.
+2. V klonu `FrAcTi0N/service.guiaparental` zkopíruj `_clean_merged_files/*`, soubory s kolizí dořeš ručně a pushni do `main`.
+3. `python tools/sync.py --accept-merge service.guiaparental` posune základ na aktuální upstream, commitni `state.json`.
+4. Pipeline vydá novou verzi. Při dalších čistých mergích už pushne výsledek do tvého repa sama.
+
+**Pozor na čísla textů** (`strings.po`): nové upstreamové texty mohou kolidovat s tvými. Tvoje drž ve 30900+.
