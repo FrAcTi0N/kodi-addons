@@ -2,7 +2,7 @@ name: sync
 
 on:
   schedule:
-    - cron: "17 */6 * * *"          # every 6 hours; a no-change run only does a few git fetches
+    - cron: "*/15 * * * *"          # every 6 hours; a no-change run only does a few git fetches
   workflow_dispatch:
     inputs:
       force:
