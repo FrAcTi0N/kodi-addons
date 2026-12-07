@@ -13,13 +13,11 @@
     },
     "service.guiaparental": {
       "addon_xml": "<addon id=\"service.guiaparental\" name=\"Control Parental IMDb\" version=\"1.1.8.12\" provider-name=\"01xKeven\">\n  <requires>\n    <import addon=\"xbmc.python\" version=\"3.0.0\"/>\n    <import addon=\"script.module.requests\" version=\"2.22.0\"/>\n  </requires>\n  <extension point=\"xbmc.service\" library=\"service.py\"/>\n  <extension point=\"xbmc.addon.metadata\">\n    <summary>IMDb Parental Guide</summary>\n    <description>Displays the IMDb parental content guide for movies and episodes. Shows violence, nudity, profanity and more.</description>\n    <summary lang=\"es_ES\">Guía Parental de IMDb</summary>\n    <description lang=\"es_ES\">Muestra la guía de contenido parental de IMDb para películas y episodios. Muestra violencia, desnudez, groserías y más.</description>\n    <platform>all</platform>\n    <assets>\n        <icon>resources/icon.png</icon>\n    </assets>\n  </extension>\n</addon>",
-      "base_sha": "3d807c4e1c0cd2cbb9425b1c1ee50d9c3640b061",
+      "base_sha": "2d64671da450e7ae382e5e867ca040bdce0f0608",
       "content_hash": "b8c95db7e08fe0a6cfdbdd8a8a70baf9b9e92af2dc41a71cd0f471a310d3fd86",
-      "failed_fingerprint": "9549fdd6684981a9cdacc071705ae09755dad212:b8c95db7e08fe0a6cfdbdd8a8a70baf9b9e92af2dc41a71cd0f471a310d3fd86",
-      "fingerprint": "9549fdd6684981a9cdacc071705ae09755dad212:b8c95db7e08fe0a6cfdbdd8a8a70baf9b9e92af2dc41a71cd0f471a310d3fd86",
       "published": "1.1.8.12",
-      "rev": 12,
-      "upstream_version": "1.1.8",
+      "rev": 0,
+      "upstream_version": "1.2.3",
       "zip": "zips/service.guiaparental/service.guiaparental-1.1.8.12.zip"
     },
     "skin.arctic.zephyr.rounded": {
