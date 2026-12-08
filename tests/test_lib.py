@@ -163,6 +163,13 @@ class SkinOverlayCheck(unittest.TestCase):
             self.assertIn("window id is 9999", text)
             self.assertIn("control id 1 is missing", text)
 
+    def test_listed_file_missing_in_skin_is_an_error_not_a_crash(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = self._skin(td, b'<window id="3301"/>')
+            out = checks.check_skin_overlay(root, {"id": "s"}, ["1080i/not-committed.xml"])
+            self.assertEqual(out[0][0], checks.ERROR)
+            self.assertIn("does not exist", out[0][1])
+
     def test_valid_overlay_passes(self):
         xml = (b'<window id="3301"><controls><control type="button" id="1"><font>Small</font>'
                b'<textcolor>$VAR[Color_Ok]</textcolor><include content="Def_Ok"/></control></controls></window>')

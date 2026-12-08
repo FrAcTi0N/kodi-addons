@@ -84,6 +84,9 @@ def check_skin_overlay(root, cfg, overlay_rels):
     xbt_bytes = xbt.read_bytes() if xbt.exists() else b""
     contracts = cfg.get("overlay_contracts", {})
     for rel in xmls:
+        if not (root / rel).is_file():
+            f.append((ERROR, f"{rel}: file listed for checking does not exist in the skin (not committed to the fork yet?)"))
+            continue
         text = (root / rel).read_text("utf-8")
         for name in sorted(set(re.findall(r"\$VAR\[([^\]\[,$]+)", text))):
             if name not in sym["variable"]:

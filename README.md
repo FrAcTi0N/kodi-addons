@@ -4,7 +4,7 @@ Vlastní Kodi repozitář (`https://app.rotbot.eu/kodi/`), který se sám udržu
 
 | add-on | zdroj (upstream) | jak se spojují tvoje změny |
 |---|---|---|
-| `skin.arctic.zephyr.rounded` | Nanomani/skin.arctic.zephyr.rounded | tvůj fork `FrAcTi0N/...` + `overlay/` (Emby skip dialogy) |
+| `skin.arctic.zephyr.rounded` | Nanomani/skin.arctic.zephyr.rounded | tvůj fork `FrAcTi0N/...` (Emby skip dialogy jsou commitnuté přímo v něm, `1080i/`) |
 | `plugin.video.netflix` | lekma/plugin.video.netflix | tvůj fork `FrAcTi0N/...` |
 | `service.guiaparental` | složka v 01xKeven/kodi-addons | tvoje vlastní repo `FrAcTi0N/service.guiaparental` (add-on v kořeni), 3-cestný merge, výsledek se pushne do tvého repa |
 
@@ -56,7 +56,8 @@ změnu v repu (nebo ve forku) a pipeline vydá opravenou verzi s vyšším čís
 ## Každodenní práce
 
 - **Změna skinu nebo Netflixu:** commit do svého forku (jako dosud). Do hodin to pipeline vydá, nebo spusť *sync* ručně.
-- **Další soubor přes skin:** přidej ho do `overlay/skin.arctic.zephyr.rounded/` ve stejné cestě jako ve skinu.
+- **Další vlastní soubor ve skinu:** commitni ho do forku a přidej jeho cestu do `checked_files` v `addons.yml`, aby ho kontrola
+  porovnala se skinem po každém updatu. (Alternativa: složka `overlay/skin.arctic.zephyr.rounded/` v tomto repu, `overlay:` v `addons.yml`.)
 - **Změna guiaparental:** commit do repa `FrAcTi0N/service.guiaparental` (větev `main`), jako u forků. Add-on je v kořeni repa;
   soubory jako `README.md` by skončily v zipu, proto je tam nedávej. `.gitignore` a `.github/` se do zipu nedávají.
 - **Nové texty v nastavení guiaparental:** čísluj od `30900` výš (rozsah Kodi je 30000–30999). Upstream roste od `30080` nahoru.

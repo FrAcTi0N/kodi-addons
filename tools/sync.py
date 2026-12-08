@@ -176,7 +176,7 @@ def process_fork(a, st, ctx):
             r.warnings.append(f"upstream changed {rel}, which your overlay overrides - review it")
 
     # 3. checks
-    findings = checks.run_checks(d, a, overlay.keys())
+    findings = checks.run_checks(d, a, [*overlay.keys(), *a.get("checked_files", [])])
     errors = [t for lvl, t in findings if lvl == checks.ERROR]
     r.warnings += [t for lvl, t in findings if lvl == checks.WARN]
     if errors:

@@ -15,7 +15,12 @@ addons:
     upstream: Nanomani/skin.arctic.zephyr.rounded
     branch: master
     push_fork: true            # a clean upstream merge that passes the checks is pushed to your fork
-    overlay: overlay/skin.arctic.zephyr.rounded
+    # The Emby skip dialogs are committed straight into your fork (1080i/). The skin check below verifies them
+    # against the skin after every upstream merge (variables, includes, fonts). `overlay:` still works for
+    # files you would rather keep in this repo instead of in the fork.
+    checked_files:
+      - 1080i/script-emby-skipintrodialog.xml
+      - 1080i/script-emby-skipcreditsdialog.xml
     checks: [xml, skin]
     # the Emby add-on opens these windows by id and drives the buttons by id - restyling must keep them
     overlay_contracts:
